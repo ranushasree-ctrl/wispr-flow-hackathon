@@ -108,3 +108,76 @@ Success Response:
 
 - Speech-to-text: Groq Whisper API
 - AI cleanup and rewriting: Gemini API
+
+## 1. Audio Upload Specifications
+
+- Frontend must record audio using the browser MediaRecorder API.
+- Audio must be sent as `multipart/form-data`.
+- The uploaded file must use the field name `audio`.
+- Frontend must send the actual audio file with its correct filename and MIME type.
+- Backend must validate the uploaded audio file format and size.
+- Frontend and backend members must agree on supported audio formats before integration.
+
+## 2. Language Handling
+
+Supported languages:
+
+- English – `en`
+- Telugu – `te`
+- Hindi – `hi`
+
+Rules:
+- Language field is optional.
+- If the user selects a language, frontend must send its corresponding language code.
+- If no language is selected, backend should automatically detect the spoken language.
+- Backend must return the detected or selected language in the response.
+
+## 3. Text Cleanup Rules
+
+For `/api/cleanup`:
+
+- `text` is required.
+- `operation` must be `clean`.
+- Backend should remove unnecessary filler words.
+- Backend should correct grammar and punctuation.
+- Backend must return the result using `cleanedText`.
+
+## 4. Rewrite Tone Rules
+
+For `/api/rewrite`:
+
+Supported tones:
+
+- `professional`
+- `casual`
+- `friendly`
+- `formal`
+
+Rules:
+- `text` is required.
+- `tone` is required.
+- Frontend must send only one of the supported tone values.
+- Backend must return the rewritten content using `rewrittenText`.
+
+## 5. Error Handling and HTTP Status Codes
+
+Both frontend and backend must follow a consistent error response format.
+
+Example:
+
+```json
+{
+  "success": false,
+  "message": "Audio file is required"
+}
+```
+
+Suggested HTTP status codes:
+
+- `200` – Request successful.
+- `400` – Invalid or missing input.
+- `413` – Uploaded audio file exceeds the allowed size.
+- `500` – Internal server error.
+- `503` – External AI service temporarily unavailable.
+
+Frontend must display meaningful error messages instead of crashing when an API request fails.
