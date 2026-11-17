@@ -1,0 +1,75 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  font-family: 'Inter', sans-serif;
+  color: #202033;
+  background: #F8F9FC;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* Brand Colors */
+  --primary: #7257E8;
+  --primary-dark: #6045D0;
+  --secondary: #EEE9FF;
+
+  /* Backgrounds */
+  --background: #F8F9FC;
+  --surface: #FFFFFF;
+  --surface-hover: #F5F3FF;
+
+  /* Text */
+  --text-primary: #202033;
+  --text-secondary: #77778A;
+  --text-muted: #A0A0B2;
+
+  /* Status */
+  --success: #20A477;
+  --danger: #E05260;
+  --warning: #E8A23A;
+
+  /* Borders and Shadows */
+  --border: #E9E9F0;
+  --shadow: 0 4px 20px rgba(32, 32, 51, 0.05);
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: 'Inter', sans-serif;
+  background: var(--background);
+  color: var(--text-primary);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+#root {
+  min-height: 100vh;
+  width: 100%;
+}
