@@ -1,150 +1,92 @@
-# Wispr Flow Hackathon – Backend Setup Guide
+# VoxFlow Backend Setup
 
-## 1. Backend Developer Responsibilities
+Node.js + Express backend for VoxFlow. Speech-to-text uses the Groq Whisper API. Text cleanup and rewriting use the Gemini API. All endpoints follow `docs/API_CONTRACT.md`.
 
-Member 2 is responsible for developing and testing the complete backend.
+## Requirements
 
-### Technology Stack
-- Node.js
-- Express.js
-- Groq Whisper API – Speech-to-text
-- Google Gemini API – AI text cleanup and rewriting
-- Multer – Audio file uploads
-- dotenv – Environment variables
-- cors – Frontend/backend communication
+- Node.js 20 or newer
+- A Groq API key (console.groq.com)
+- A Gemini API key (aistudio.google.com)
 
-## 2. Backend Folder Structure
+## 1. Install
 
-Create the following structure inside the backend folder:
+```bash
+cd backend
+npm install
+```
 
-backend/
-- src/
-  - routes/
-    - transcriptionRoutes.js
-    - textRoutes.js
-  - controllers/
-    - transcriptionController.js
-    - textController.js
-  - services/
-    - groqService.js
-    - geminiService.js
-  - middleware/
-    - uploadMiddleware.js
-  - app.js
-  - server.js
-- .env
-- .env.example
-- package.json
+## 2. Configure environment
 
-## 3. Installation
+Copy the example file and fill in your own keys:
 
-Inside the backend directory, initialize the Node.js project and install:
+```bash
+copy .env.example .env      # Windows
+cp .env.example .env        # macOS / Linux
+```
 
-npm init -y
+| Variable | Required | Description |
+|---|---|---|
+| `PORT` | No | Server port. Default `5000`. |
+| `GROQ_API_KEY` | Yes | Groq key for transcription. |
+| `GEMINI_API_KEY` | Yes | Gemini key for cleanup and rewrite. |
+| `GEMINI_MODEL` | No | Gemini model. Default `gemini-3.5-flash-lite`. |
+| `FRONTEND_ORIGINS` | No | Extra allowed CORS origins, comma separated (for a deployed frontend). |
+| `DEBUG_ERRORS` | No | Set `true` only while testing, to see real provider errors. Never in production. |
 
-npm install express cors dotenv multer
+`http://localhost:5173` and `http://localhost:5174` are always allowed by CORS.
 
-npm install groq-sdk @google/generative-ai
+Never commit `.env`. It is listed in `.gitignore`.
 
-npm install --save-dev nodemon
+## 3. Start the server
 
-Configure package.json scripts:
+```bash
+npm start        # production
+npm run dev      # auto-restart with nodemon
+```
 
-"scripts": {
-  "dev": "nodemon src/server.js",
-  "start": "node src/server.js"
-}
+You should see `Server running on port 5000`. Check `http://localhost:5000/api/health`.
 
-## 4. Environment Variables
+## 4. Endpoints
 
-Create a .env file inside backend:
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/health` | Server status |
+| POST | `/api/transcribe` | Audio to text (`multipart/form-data`, field `audio`, optional `language`) |
+| POST | `/api/cleanup` | Clean filler words and grammar (`{ text, operation: "clean" }`) |
+| POST | `/api/rewrite` | Rewrite in a tone (`{ text, tone }`) |
 
-PORT=5000
-GROQ_API_KEY=your_groq_api_key
-GEMINI_API_KEY=your_gemini_api_key
+Supported tones: `professional`, `casual`, `friendly`, `formal`.
 
-IMPORTANT:
-- Never upload .env to GitHub.
-- Never expose API keys in frontend code.
-- Commit only .env.example with placeholder values.
+Errors always use this shape:
 
-## 5. Required API Endpoints
+```json
+{ "success": false, "message": "Meaningful error description" }
+```
 
-Implement the following endpoints exactly as defined in docs/API_CONTRACT.md:
+Status codes: 400 invalid input, 413 audio too large (limit 25 MB), 415 unsupported audio format, 429 rate limit, 500 server error, 503 AI service unavailable.
 
-1. GET /api/health
-2. POST /api/transcribe
-3. POST /api/cleanup
-4. POST /api/rewrite
+## 5. Language handling
 
-Do not independently change endpoint names or request/response field names.
+- Omit `language` for Auto Detect.
+- Only verified Groq language hints are sent: en, as, bn, gu, hi, kn, ml, mr, ne, pa, sa, sd, ta, te, ur.
+- Other application languages (for example Bodo, Bhojpuri) fall back to automatic detection and are experimental.
 
-## 6. Speech-to-Text Requirements
+## 6. Tests
 
-Use Groq Whisper API.
+```bash
+npm test
+```
 
-Requirements:
-- Accept recorded audio through multipart/form-data.
-- Audio field name: audio.
-- Language field name: language.
-- Support English and Telugu first.
-- Hindi is optional.
-- Return the transcribed text.
-- Handle invalid audio, unsupported formats, oversized files and API failures.
+Runs endpoint tests for health, validation (empty text, invalid tone, invalid language, empty audio, wrong file type) and real Gemini calls. The real calls are skipped when `GEMINI_API_KEY` is not set.
 
-## 7. AI Text Processing Requirements
+Transcription with real speech was verified manually for English, Hindi and Telugu, with and without Auto Detect.
 
-Use Google Gemini API.
+## 7. Troubleshooting
 
-Implement:
-- Grammar correction.
-- Filler-word removal.
-- Punctuation improvement.
-- Sentence formatting.
-- Professional rewriting.
-- Casual rewriting.
-- Friendly rewriting.
-- Formal rewriting.
-
-Preserve the original meaning of the user's speech.
-
-## 8. Backend Testing Checklist
-
-Before handing over the backend:
-
-- [ ] Server starts successfully on port 5000.
-- [ ] GET /api/health works.
-- [ ] Audio upload works.
-- [ ] English transcription works.
-- [ ] Telugu transcription works.
-- [ ] AI cleanup works.
-- [ ] Professional rewrite works.
-- [ ] Other supported tones work.
-- [ ] Invalid requests return readable errors.
-- [ ] CORS allows the frontend origin.
-- [ ] API keys are not exposed or committed.
-
-## 9. Frontend Integration
-
-Frontend runs at:
-
-http://localhost:5173
-
-Backend runs at:
-
-http://localhost:5000
-
-Frontend will communicate with the backend through the agreed API endpoints.
-
-Use the API contract in:
-
-docs/API_CONTRACT.md
-
-## 10. Important Collaboration Rules
-
-1. Work only inside the backend folder.
-2. Do not modify frontend files without coordinating with Member 1.
-3. Follow the agreed API contract.
-4. Test all endpoints before requesting integration.
-5. Push backend changes to the member2-backend branch.
-6. Never commit API keys or the .env file.
+| Problem | Fix |
+|---|---|
+| `API_KEY_INVALID` | Create a new Gemini key and update `.env`. |
+| Gemini `404` model not found | Set `GEMINI_MODEL` to a model your key supports. |
+| Gemini `503` high demand | Temporary. The server retries 3 times. Try again shortly. |
+| `Unsupported audio format` | Send webm, ogg, mp4, mp3, wav, m4a or flac. |
+| Changes to `.env` ignored | Restart the server. `.env` is read only at startup. |

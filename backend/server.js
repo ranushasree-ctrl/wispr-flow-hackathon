@@ -8,7 +8,16 @@ const { GoogleGenerativeAI } = require("@google/generative-ai");
 const app = express();
 
 // ---------- CORS ----------
-const allowedOrigins = ["http://localhost:5173", "http://localhost:5174"];
+// localhost 5173/5174 are always allowed.
+// Add a deployed frontend with FRONTEND_ORIGINS in .env (comma separated).
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://localhost:5174",
+  ...(process.env.FRONTEND_ORIGINS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean),
+];
 app.use(
   cors({
     origin: (origin, cb) => {
@@ -49,10 +58,10 @@ nameToCode["panjabi"] = "pa";
 nameToCode["oriya"] = "or";
 
 // ---------- Providers ----------
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+const groq = new Groq({ apiKey: process.env.GROQ_API_KEY || "missing-key" });
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 const geminiModel = genAI.getGenerativeModel(
-  { model: process.env.GEMINI_MODEL || "gemini-3.8-flash-lite" },
+  { model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite" },
   { timeout: 20000 } // 20 seconds, so requests never hang forever
 );
 
@@ -78,13 +87,19 @@ const ALLOWED_AUDIO = [
   "audio/wav", "audio/x-wav", "audio/wave", "audio/m4a", "audio/x-m4a",
   "audio/flac", "video/webm",
 ];
+const ALLOWED_EXT = [".webm", ".ogg", ".oga", ".mp4", ".mp3", ".mpeg", ".wav", ".m4a", ".flac"];
 
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: MAX_AUDIO_BYTES },
   fileFilter: (req, file, cb) => {
     const base = (file.mimetype || "").split(";")[0].trim().toLowerCase();
-    if (!ALLOWED_AUDIO.includes(base)) {
+    const name = (file.originalname || "").toLowerCase();
+    const extOk = ALLOWED_EXT.some((e) => name.endsWith(e));
+    const typeOk = ALLOWED_AUDIO.includes(base) || base.startsWith("audio/");
+    // Accept a clear audio type, or a generic type with a known audio extension
+    const genericOk = base === "application/octet-stream" && extOk;
+    if (!typeOk && !genericOk) {
       const err = new Error("Unsupported audio format");
       err.code = "UNSUPPORTED_AUDIO";
       return cb(err);
@@ -112,7 +127,7 @@ app.post("/api/transcribe", (req, res) => {
     if (!req.file || !req.file.buffer || req.file.size === 0)
       return fail(res, 400, "Audio file is missing or empty.");
 
-    const selected = (req.body.language || "").trim().toLowerCase();
+    const selected = ((req.body && req.body.language) || "").trim().toLowerCase();
     if (selected && !LANGUAGES[selected])
       return fail(res, 400, "Unsupported language code.");
 
@@ -236,5 +251,9 @@ app.use((err, req, res, next) => {
   fail(res, 500, "Internal server error.");
 });
 
+// ---------- Start (only when run directly, so tests can import the app) ----------
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+if (require.main === module) {
+  app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+}
+module.exports = app;
