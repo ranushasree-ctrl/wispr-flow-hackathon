@@ -321,16 +321,18 @@ const handleUseTranscript = () => {
 </p>
               <button
   type="button"
-  onClick={() => handleEditRecord(record)}
+  disabled
+  title="Edit API is not available yet"
 >
   Edit Record
 </button>
-                            <button
-                type="button"
-                onClick={() => handleDeleteRecord(record.id)}
-              >
-                Delete Record
-              </button>
+                           <button
+  type="button"
+  disabled
+  title="Delete API is not available yet"
+>
+  Delete Record
+</button>
             </div>
           ))
         )}

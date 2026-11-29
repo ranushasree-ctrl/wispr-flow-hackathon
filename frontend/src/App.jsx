@@ -13,6 +13,7 @@ import {
 } from './utils/audioStorage';
 import AudioHistory from './components/AudioHistory';
 import WorkRecordWorkspace from './components/WorkRecordWorkspace';
+import AttendanceWorkspace from './components/AttendanceWorkspace';
 const STORAGE_KEY = 'voxflow_transcripts';
 
 function App() {
@@ -293,6 +294,7 @@ const [latestAudioId, setLatestAudioId] = useState(null);
   transcript={transcript}
   audioId={latestAudioId}
 />
+<AttendanceWorkspace />
           {isTranscribing && (
             <div className="transcription-status" role="status">
               <p>Transcribing your audio... Please wait.</p>
