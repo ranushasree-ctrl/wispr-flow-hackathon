@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   AudioWaveform,
   LayoutDashboard,
@@ -9,6 +10,8 @@ import {
 } from 'lucide-react';
 
 function Sidebar() {
+  const [activeSection, setActiveSection] = useState('dashboard');
+
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -26,17 +29,29 @@ function Sidebar() {
         <p className="sidebar-label">WORKSPACE</p>
 
         <nav className="sidebar-nav">
-          <a href="#dashboard" className="nav-item active">
+          <a
+            href="#dashboard"
+            className={`nav-item ${activeSection === 'dashboard' ? 'active' : ''}`}
+            onClick={() => setActiveSection('dashboard')}
+          >
             <LayoutDashboard size={19} />
             <span>Dashboard</span>
           </a>
 
-          <a href="#transcripts" className="nav-item">
+          <a
+            href="#transcripts"
+            className={`nav-item ${activeSection === 'transcripts' ? 'active' : ''}`}
+            onClick={() => setActiveSection('transcripts')}
+          >
             <FileText size={19} />
             <span>My Transcripts</span>
           </a>
 
-          <a href="#history" className="nav-item">
+          <a
+            href="#history"
+            className={`nav-item ${activeSection === 'history' ? 'active' : ''}`}
+            onClick={() => setActiveSection('history')}
+          >
             <Clock3 size={19} />
             <span>History</span>
           </a>
@@ -56,12 +71,20 @@ function Sidebar() {
         </div>
 
         <nav className="sidebar-nav">
-          <a href="#settings" className="nav-item">
+          <a
+            href="#settings"
+            className={`nav-item ${activeSection === 'settings' ? 'active' : ''}`}
+            onClick={() => setActiveSection('settings')}
+          >
             <Settings size={19} />
             <span>Settings</span>
           </a>
 
-          <a href="#help" className="nav-item">
+          <a
+            href="#help"
+            className={`nav-item ${activeSection === 'help' ? 'active' : ''}`}
+            onClick={() => setActiveSection('help')}
+          >
             <HelpCircle size={19} />
             <span>Help & Support</span>
           </a>
