@@ -1,5 +1,5 @@
-import { useState } from 'react';
-
+import { useEffect, useState } from 'react';
+import { saveWorkRecord, getWorkRecords } from '../services/api';
 const STORAGE_KEY = 'kaamproof_work_records';
 
 function loadSavedRecords() {
@@ -23,8 +23,19 @@ const [endTime, setEndTime] = useState('');
   const [message, setMessage] = useState('');
 const [editingRecordId, setEditingRecordId] = useState(null);
   // Load previously saved records when the component opens.
-  const [savedRecords, setSavedRecords] = useState(loadSavedRecords);
+  const [savedRecords, setSavedRecords] = useState([]);
+useEffect(() => {
+  const loadRecords = async () => {
+    try {
+      const records = await getWorkRecords();
+      setSavedRecords(records);
+    } catch (error) {
+      setMessage(error.message);
+    }
+  };
 
+  loadRecords();
+}, []);
   const pendingAmount =
     Number(agreedWage || 0) - Number(amountPaid || 0);
     const workingHours = (() => {
@@ -56,81 +67,74 @@ const handleUseTranscript = () => {
   setWorkDescription(transcript.trim());
   setMessage('Transcript added to Work Description. Please review it.');
 };
-  const handleSubmit = (e) => {
-    e.preventDefault();
+ const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    if (
-      !workerName.trim() ||
-      !workDescription.trim() ||
-      agreedWage === ''
-    ) {
-      setMessage('Please fill in all required fields.');
-      return;
-    }
+  if (
+    !workerName.trim() ||
+    !workDescription.trim() ||
+    agreedWage === ''
+  ) {
+    setMessage('Please fill in all required fields.');
+    return;
+  }
 
-    if (
-      Number(agreedWage) < 0 ||
-      Number(amountPaid || 0) < 0
-    ) {
-      setMessage('Wage and payment cannot be negative.');
-      return;
-    }
+  if (
+    Number(agreedWage) < 0 ||
+    Number(amountPaid || 0) < 0
+  ) {
+    setMessage('Wage and payment cannot be negative.');
+    return;
+  }
 
-    if (Number(amountPaid || 0) > Number(agreedWage)) {
-      setMessage(
-        'Amount paid cannot be greater than the agreed wage.'
-      );
-      return;
-    }
+  if (Number(amountPaid || 0) > Number(agreedWage)) {
+    setMessage(
+      'Amount paid cannot be greater than the agreed wage.'
+    );
+    return;
+  }
 
-   const newRecord = {
-  id: editingRecordId ?? Date.now(),
-  workerName: workerName.trim(),
-  workDescription: workDescription.trim(),
-  workDate,
+  // Backend currently supports creating records, not editing.
+  if (editingRecordId !== null) {
+    setMessage(
+      'Editing existing records is not supported by the backend yet.'
+    );
+    return;
+  }
+
+  const recordData = {
+    workerName: workerName.trim(),
+    workDescription: workDescription.trim(),
+    workDate,
     startTime,
-  endTime,
-  workingHours,
-  agreedWage: Number(agreedWage),
-
-  amountPaid: Number(amountPaid || 0),
-  pendingAmount: Math.max(0, pendingAmount),
-  createdAt: new Date().toISOString(),
-};
-
-const updatedRecords = editingRecordId
-  ? savedRecords.map((record) =>
-      record.id === editingRecordId
-        ? { ...record, ...newRecord }
-        : record
-    )
-  : [newRecord, ...savedRecords];
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(updatedRecords)
-      );
-
-      setSavedRecords(updatedRecords);
-      setMessage(
-  editingRecordId
-    ? 'Work record updated successfully!'
-    : 'Work record saved successfully!'
-);
-
-setEditingRecordId(null);
-
-      setWorkerName('');
-      setWorkDescription('');
-      setStartTime('');
-setEndTime('');
-      setAgreedWage('');
-      setAmountPaid('');
-    } catch (error) {
-      console.error('Unable to save work record:', error);
-      setMessage('Unable to save record. Please try again.');
-    }
+    endTime,
+    agreedWage: Number(agreedWage),
+    amountPaid: Number(amountPaid || 0),
+    audioId,
   };
+
+  try {
+    setMessage('Saving work record...');
+
+    await saveWorkRecord(recordData);
+
+    const records = await getWorkRecords();
+    setSavedRecords(records);
+
+    setMessage('Work record saved successfully!');
+
+    setEditingRecordId(null);
+    setWorkerName('');
+    setWorkDescription('');
+    setStartTime('');
+    setEndTime('');
+    setAgreedWage('');
+    setAmountPaid('');
+  } catch (error) {
+    console.error('Unable to save work record:', error);
+    setMessage(error.message || 'Unable to save record. Please try again.');
+  }
+};
   const handleDeleteRecord = (id) => {
     const updatedRecords = savedRecords.filter(
       (record) => record.id !== id
