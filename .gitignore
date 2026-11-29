@@ -22,3 +22,8 @@ Thumbs.db
 
 # Editor files
 .vscode/
+# Environment secrets
+.env
+
+# Node.js dependencies
+node_modules/
