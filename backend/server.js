@@ -242,6 +242,9 @@ app.post("/api/rewrite", async (req, res) => {
   }
 });
 
+// ---------- 5. Work Records + Attendance ----------   (NEW)
+app.use("/api", require("./records"));                  // NEW
+
 // ---------- 404 + error handlers ----------
 app.use((req, res) => fail(res, 404, "Route not found."));
 

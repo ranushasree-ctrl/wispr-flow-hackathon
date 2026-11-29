@@ -4,7 +4,7 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-  "test": "node --test tests/api.test.js",
+ "test": "node --test tests/api.test.js tests/records.test.js",
   "dev": "nodemon server.js",
   "start": "node server.js"
 },

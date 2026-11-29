@@ -144,3 +144,88 @@ export const rewriteTranscript = async ({ text, tone }) => {
 
   return data;
 };
+// 4. Save Work Record to backend
+export const saveWorkRecord = async (record) => {
+  return await postJson('/api/work-records', record);
+};
+
+// 5. Get Work Records from backend
+export const getWorkRecords = async (workerName = '') => {
+  const query = workerName
+    ? `?workerName=${encodeURIComponent(workerName)}`
+    : '';
+
+  let response;
+
+  try {
+    response = await fetch(
+      `${API_BASE_URL}/api/work-records${query}`
+    );
+  } catch {
+    throw new Error(
+      'Unable to connect to the server. Please try again later.'
+    );
+  }
+
+  let data;
+
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error('Invalid response received from the backend.');
+  }
+
+  if (!response.ok || !data.success) {
+    throw new Error(
+      data.message || 'Unable to load work records.'
+    );
+  }
+
+  return data.records || [];
+};
+
+// 6. Save Attendance to backend
+export const saveAttendance = async (entry) => {
+  return await postJson('/api/attendance', entry);
+};
+
+// 7. Get Attendance from backend
+export const getAttendance = async ({
+  workerName = '',
+  date = '',
+} = {}) => {
+  const params = new URLSearchParams();
+
+  if (workerName) params.set('workerName', workerName);
+  if (date) params.set('date', date);
+
+  const query = params.toString() ? `?${params.toString()}` : '';
+
+  let response;
+
+  try {
+    response = await fetch(
+      `${API_BASE_URL}/api/attendance${query}`
+    );
+  } catch {
+    throw new Error(
+      'Unable to connect to the server. Please try again later.'
+    );
+  }
+
+  let data;
+
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error('Invalid response received from the backend.');
+  }
+
+  if (!response.ok || !data.success) {
+    throw new Error(
+      data.message || 'Unable to load attendance.'
+    );
+  }
+
+  return data.entries || [];
+};
