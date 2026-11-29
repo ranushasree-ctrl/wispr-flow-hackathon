@@ -4,11 +4,11 @@ An AI-powered multilingual voice-to-text and intelligent text refinement applica
 
 ## Project Objective
 
-Build an application that converts spoken language into text and improves the generated transcript using AI.
+Build an application that converts spoken language into text and improves the generated transcript using AI. The application also helps users manage voice recordings, work records, and attendance.
 
 ## Core Features
 
-- Voice recording through microphone.
+- Voice recording through the microphone.
 - Speech-to-text transcription.
 - English and Telugu language support.
 - AI-powered grammar correction.
@@ -16,7 +16,10 @@ Build an application that converts spoken language into text and improves the ge
 - Text rewriting with different tones.
 - Editable transcripts.
 - Copy and download functionality.
-- Transcription history.
+- Audio History with playable recordings and matching transcripts.
+- Work Records to save and manage work-related information.
+- Attendance recording and history.
+- Settings and Help/Support sections.
 
 ## Technology Stack
 
@@ -50,26 +53,33 @@ wispr-flow-hackathon/
 ## Team Responsibilities
 
 ### Member 1 – Frontend
+
 - UI/UX development.
 - Dashboard and recording interface.
 - Audio recording.
 - Transcript editor.
 - AI cleanup interface.
-- History management.
+- Audio History.
+- Work Records and Attendance interface.
+- Settings and Help interface.
 - Frontend/backend integration.
 
 ### Member 2 – Backend
+
 - Express server setup.
 - Audio upload handling.
 - Groq Whisper integration.
 - Gemini AI integration.
 - Transcription API.
 - Text cleanup and rewrite APIs.
+- Work Records and Attendance API support.
 - Backend testing.
 
 ## Local Development
 
 ### Frontend
+
+Open a terminal and run:
 
 ```bash
 cd frontend
@@ -77,27 +87,59 @@ npm install
 npm run dev
 ```
 
-Frontend URL: http://localhost:5173
+Open the frontend URL shown in the terminal. Vite may use a different port if the default port is already occupied.
 
 ### Backend
+
+Open another terminal and run:
 
 ```bash
 cd backend
 npm install
-npm run dev
+npm start
 ```
 
-Backend URL: http://localhost:5000
+Backend URL:
 
-Configure backend API keys in `backend/.env`.
+```text
+http://localhost:5000
+```
 
-Never upload actual API keys to GitHub.
+## Backend Configuration
+
+Configure the required API keys in:
+
+```text
+backend/.env
+```
+
+Use `backend/.env.example` as a reference.
+
+Never upload actual API keys or the `.env` file to GitHub.
+
+## Testing
+
+To run backend tests:
+
+```bash
+cd backend
+npm test
+```
+
+To build the frontend for production:
+
+```bash
+cd frontend
+npm run build
+```
 
 ## Documentation
 
-- `docs/API_CONTRACT.md` – Frontend/backend API communication.
-- `docs/BACKEND_SETUP.md` – Backend development instructions.
+- `docs/API_CONTRACT.md` – Frontend and backend API communication.
+- `docs/BACKEND_SETUP.md` – Backend setup and development instructions.
 
 ## Project Status
 
-Development in progress.
+Core features have been implemented and locally tested.
+
+The project is prepared for local demonstration. Production deployment and future improvements can be completed separately.
