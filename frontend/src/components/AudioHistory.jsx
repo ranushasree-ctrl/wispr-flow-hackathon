@@ -57,9 +57,7 @@ function AudioHistory({ recordings, onDelete }) {
               <div className="history-item-content">
                 <h3>{recording.title}</h3>
 
-                <p>
-                  {formatDate(recording.createdAt)}
-                </p>
+                <p>{formatDate(recording.createdAt)}</p>
 
                 <p>
                   Language: {recording.language || 'Unknown'}
@@ -72,16 +70,16 @@ function AudioHistory({ recordings, onDelete }) {
                     src={audioUrls[recording.id]}
                   />
                 )}
-                {recording.transcript ? (
-  <div className="audio-transcript">
-    <h4>Transcript</h4>
-    <p>{recording.transcript}</p>
-  </div>
-) : (
-  <p className="audio-transcript-empty">
-    Transcript not available for this recording.
-  </p>
-)}
+
+                <div className="audio-transcript">
+                  <h4>Transcript</h4>
+
+                  {recording.transcript ? (
+                    <p>{recording.transcript}</p>
+                  ) : (
+                    <p>Transcript not available for this recording.</p>
+                  )}
+                </div>
               </div>
 
               <button
